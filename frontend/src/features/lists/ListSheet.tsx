@@ -184,18 +184,16 @@ export function ListSheet({
       className="flex min-h-0 flex-1 flex-col sm:block sm:pt-5"
     >
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[1.4rem] border border-hairline bg-surface shadow-[var(--shadow-panel)] sm:block">
-        <div className="h-[3px] shrink-0 bg-accent-list" />
-
-        <div className="shrink-0 border-b border-hairline bg-surface-raised/50 px-3 py-2 sm:px-5 sm:py-5">
+        <div className="list-cover shrink-0 px-3 pt-3.5 pb-2.5 sm:px-5 sm:py-5">
           <div className="flex items-center gap-2 sm:gap-3">
             {customizable && onChangeIcon ? (
               <IconPicker
                 value={list.icon as ListIconId}
                 onChange={onChangeIcon}
-                className="size-10 rounded-xl sm:size-11"
+                className="cover-sticker size-10 rounded-xl sm:size-11"
               />
             ) : (
-              <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-accent-list/20 bg-accent-list-soft text-accent-list sm:size-11">
+              <span className="cover-sticker grid size-10 shrink-0 place-items-center rounded-xl sm:size-11">
                 <Icon className="size-5" />
               </span>
             )}
@@ -217,10 +215,10 @@ export function ListSheet({
                 onKeyDown={(event) => {
                   if (event.key === 'Enter') event.currentTarget.blur();
                 }}
-                className="hand-title min-w-0 flex-1 bg-transparent text-[1.65rem] text-ellipsis text-ink outline-none sm:text-[2rem]"
+                className="hand-title min-w-0 flex-1 bg-transparent text-[1.65rem] text-ellipsis outline-none sm:text-[2rem]"
               />
             ) : (
-              <h1 className="hand-title min-w-0 flex-1 truncate text-[1.65rem] text-ink sm:text-[2rem]">
+              <h1 className="hand-title min-w-0 flex-1 truncate text-[1.65rem] sm:text-[2rem]">
                 {list.title}
               </h1>
             )}
@@ -241,7 +239,7 @@ export function ListSheet({
                     : 'Mostrar quantidades e valores'
                 }
                 whileTap={{ scale: 0.9 }}
-                className="grid size-10 shrink-0 place-items-center rounded-full text-ink-soft transition-colors hover:bg-muted hover:text-ink"
+                className="cover-control grid size-10 shrink-0 place-items-center rounded-full transition-colors"
               >
                 <m.span
                   animate={{ rotate: shoppingExpanded ? 180 : 0 }}
@@ -253,7 +251,7 @@ export function ListSheet({
             ) : null}
           </div>
 
-          <div className="mt-1 flex items-center justify-between gap-3 pl-0.5 text-[0.68rem] font-medium text-ink-faint sm:mt-3">
+          <div className="cover-meta mt-1.5 flex items-center justify-between gap-3 pl-0.5 text-[0.68rem] font-medium sm:mt-3">
             <span>{definition.label}</span>
             <span>
               {checkable.length === 0
@@ -266,7 +264,7 @@ export function ListSheet({
         </div>
 
         <div
-          className="progress-track shrink-0"
+          className="cover-progress shrink-0"
           role="progressbar"
           aria-label="Itens concluídos"
           aria-valuenow={checkable.length - remaining}
@@ -283,11 +281,6 @@ export function ListSheet({
 
         <TooltipProvider delayDuration={200}>
           <div className="flex min-h-0 flex-1 flex-col bg-surface px-2 sm:block sm:px-5">
-            {!readOnly && list.items.length > 0 ? (
-              <p className="shrink-0 py-1 text-center text-[0.65rem] text-ink-faint sm:hidden">
-                Segure e arraste para organizar · ⋯ para excluir
-              </p>
-            ) : null}
             {shopping ? (
               <div
                 className="collapse-panel max-sm:hidden"

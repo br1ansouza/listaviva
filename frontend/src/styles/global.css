@@ -20,22 +20,26 @@
   --shadow-panel: 0 1px 2px oklch(0.22 0.02 155 / 0.05), 0 10px 26px oklch(0.22 0.02 155 / 0.055);
   --shadow-button: 0 1px 2px oklch(0.16 0.02 158 / 0.16);
 
-  --list-coral: oklch(0.61 0.16 32);
+  --list-coral: oklch(0.6 0.19 32);
   --list-coral-soft: oklch(0.925 0.04 32);
-  --list-mint: oklch(0.57 0.125 162);
+  --list-mint: oklch(0.52 0.13 162);
   --list-mint-soft: oklch(0.93 0.035 162);
-  --list-lavender: oklch(0.59 0.13 295);
+  --list-lavender: oklch(0.5 0.16 295);
   --list-lavender-soft: oklch(0.925 0.035 295);
-  --list-butter: oklch(0.68 0.135 82);
+  --list-butter: oklch(0.6 0.13 70);
   --list-butter-soft: oklch(0.94 0.045 88);
-  --list-sky: oklch(0.57 0.125 242);
+  --list-sky: oklch(0.5 0.15 245);
   --list-sky-soft: oklch(0.925 0.035 242);
-  --list-blush: oklch(0.62 0.145 355);
+  --list-blush: oklch(0.56 0.18 355);
   --list-blush-soft: oklch(0.93 0.035 355);
 
   --accent-list: var(--list-mint);
   --accent-list-soft: var(--list-mint-soft);
-  --accent-list-foreground: oklch(0.16 0.02 158);
+  --accent-list-foreground: oklch(0.99 0.005 95);
+  --cover-ink: oklch(0.99 0.005 95);
+  --cover-dot: oklch(1 0 0 / 0.22);
+  --cover-sticker: oklch(0.99 0.008 95);
+  --shadow-sticker: 0 3px 8px oklch(0 0 0 / 0.22);
 
   --background: var(--paper);
   --foreground: var(--ink);
@@ -87,6 +91,10 @@
   --list-blush: #d1a0b4;
   --list-blush-soft: #30262c;
   --accent-list-foreground: #1b211c;
+  --cover-ink: #1b211c;
+  --cover-dot: rgb(0 0 0 / 0.13);
+  --cover-sticker: #1c1e1f;
+  --shadow-sticker: 0 3px 8px rgb(0 0 0 / 0.35);
   --shadow-panel: 0 1px 0 rgb(255 255 255 / 0.025) inset, 0 16px 40px -20px rgb(0 0 0 / 0.5);
   --shadow-button: 0 1px 2px rgb(0 0 0 / 0.2);
 
@@ -378,12 +386,12 @@
   .demo-sheet::before {
     content: "";
     position: absolute;
-    inset: 10px -7px -9px 7px;
+    inset: 6px -6px -8px 6px;
     z-index: -1;
     border: 1px solid var(--hairline);
     border-radius: inherit;
     background: var(--surface-raised);
-    transform: rotate(3deg);
+    transform: rotate(2deg);
     transition:
       background-color 280ms ease,
       border-color 280ms ease;
@@ -734,4 +742,60 @@
     stroke-dashoffset: 0;
     opacity: 1;
   }
+}
+
+.list-cover {
+  background-color: var(--accent-list);
+  background-image: radial-gradient(var(--cover-dot) 1.3px, transparent 1.4px);
+  background-size: 13px 13px;
+  color: var(--cover-ink);
+  transition: background-color 280ms ease;
+}
+
+.list-cover .hand-title,
+.list-cover .hand-title::placeholder {
+  color: var(--cover-ink);
+}
+
+.list-cover .hand-title::placeholder {
+  opacity: 0.6;
+}
+
+.cover-meta {
+  color: color-mix(in oklab, var(--cover-ink) 84%, transparent);
+}
+
+.cover-control {
+  color: var(--cover-ink);
+}
+
+.cover-control:hover {
+  background-color: color-mix(in oklab, var(--cover-ink) 16%, transparent);
+  color: var(--cover-ink);
+}
+
+.cover-sticker {
+  border-color: transparent;
+  background-color: var(--cover-sticker);
+  color: var(--accent-list);
+  rotate: -5deg;
+  box-shadow: var(--shadow-sticker);
+}
+
+.cover-progress {
+  height: 4px;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--accent-list) 72%, var(--cover-sticker));
+}
+
+.cover-progress .progress-fill {
+  background: var(--cover-ink);
+}
+
+.mini-cover {
+  border-color: transparent;
+  background-color: var(--accent-list);
+  background-image: radial-gradient(var(--cover-dot) 1px, transparent 1.1px);
+  background-size: 8px 8px;
+  color: var(--cover-ink);
 }
