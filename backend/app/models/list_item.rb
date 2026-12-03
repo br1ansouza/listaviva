@@ -2,6 +2,7 @@ class ListItem < ApplicationRecord
   METADATA_BYTE_LIMIT = 2_000
   AUTHOR_NAME_LIMIT = 15
   PER_LIST_LIMIT = 230
+  BLOCK_KINDS = %w[note section].freeze
 
   belongs_to :list, touch: true
 
@@ -45,6 +46,10 @@ class ListItem < ApplicationRecord
     unless metadata.is_a?(Hash)
       errors.add(:metadata, "deve ser um objeto")
       return
+    end
+
+    if metadata.key?("kind") && !BLOCK_KINDS.include?(metadata["kind"])
+      errors.add(:metadata, "tipo de bloco invalido")
     end
 
     quantity = metadata["quantity_millis"]

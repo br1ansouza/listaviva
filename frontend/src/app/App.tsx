@@ -16,6 +16,9 @@ const ListPage = lazy(() =>
 const LiveRoomPage = lazy(() =>
   import('@/features/lists/LiveRoomPage').then((module) => ({ default: module.LiveRoomPage })),
 );
+const PresetsPage = lazy(() =>
+  import('@/features/lists/PresetsPage').then((module) => ({ default: module.PresetsPage })),
+);
 const HistoryPage = lazy(() =>
   import('@/features/lists/HistoryPage').then((module) => ({ default: module.HistoryPage })),
 );
@@ -44,6 +47,7 @@ export function App() {
               <Routes>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/nova" element={<CreateListPage />} />
+                <Route path="/modelos" element={<PresetsPage />} />
                 <Route path="/lista/:id" element={<ListPage />} />
                 <Route path="/l/:token" element={<LiveRoomPage />} />
                 <Route path="/historico" element={<HistoryPage />} />

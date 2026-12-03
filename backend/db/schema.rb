@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_11_210000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -29,6 +29,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_11_210000) do
     t.index "list_id, lower((content)::text)", name: "index_list_items_on_list_id_and_lower_content", unique: true
     t.index ["list_id", "position"], name: "index_list_items_on_list_id_and_position"
     t.index ["list_id"], name: "index_list_items_on_list_id"
+  end
+
+  create_table "list_participants", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "list_id", null: false
+    t.string "device_id", null: false
+    t.string "requested_name", null: false
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "list_id, lower((name)::text)", name: "index_list_participants_on_list_id_and_lower_name", unique: true
+    t.index ["list_id", "device_id"], name: "index_list_participants_on_list_id_and_device_id", unique: true
   end
 
   create_table "lists", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -209,6 +220,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_11_210000) do
   end
 
   add_foreign_key "list_items", "lists"
+  add_foreign_key "list_participants", "lists", on_delete: :cascade
   add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade
   add_foreign_key "solid_queue_batch_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade

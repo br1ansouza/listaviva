@@ -8,4 +8,8 @@ module ListAccess
 
     render_not_found
   end
+
+  def participant_name(list)
+    @participant_name ||= ParticipantName.resolve(list, device_id: device_id, requested: device_name)
+  end
 end

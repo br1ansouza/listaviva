@@ -1,8 +1,9 @@
 module ListSerializer
   module_function
 
-  def call(list, device_id: nil)
+  def call(list, device_id: nil, your_name: nil)
     attributes(list, device_id: device_id).merge(
+      your_name: your_name,
       items: list.list_items.map { |item| ListItemSerializer.call(item) }
     )
   end

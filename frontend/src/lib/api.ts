@@ -52,6 +52,7 @@ export interface ListPayload {
   expired: boolean;
   is_creator: boolean;
   participant_id: string;
+  your_name?: string | null;
   created_at: string;
   updated_at: string;
   items: ListItemPayload[];
@@ -64,6 +65,11 @@ export interface ListSummaryPayload extends Omit<ListPayload, 'items'> {
 export interface SharePayload extends ListPayload {
   share_url: string;
   whatsapp_url: string;
+}
+
+export interface StarterItem {
+  content: string;
+  metadata?: Record<string, unknown>;
 }
 
 export const MAX_ITEMS_PER_LIST = 230;
@@ -196,11 +202,12 @@ export const api = {
       body: { before_id: beforeId },
       shareToken,
     }),
-  createList: (list: ListDraft, replacement?: ListReplacement) =>
+  createList: (list: ListDraft, replacement?: ListReplacement, items?: StarterItem[]) =>
     request<ListPayload>('/lists', {
       method: 'POST',
       body: {
         list,
+        ...(items?.length && { items }),
         ...(replacement && {
           replace_list_id: replacement.id,
           replace_list_version: replacement.version,

@@ -14,6 +14,30 @@ class ListsTest < ActionDispatch::IntegrationTest
     assert json["is_creator"]
   end
 
+  test "cria a lista de um modelo ja com secoes, itens e anotacoes" do
+    items = [
+      { content: "Carnes", metadata: { kind: "section" } },
+      { content: "Picanha" },
+      { content: "Combinar a caixa de som", metadata: { kind: "note" } }
+    ]
+
+    post api_lists_path, params: { list: @attributes, items: items }, headers: api_headers(@creator, name: "Brian"), as: :json
+
+    assert_response :created
+    assert_equal [ "Carnes", "Picanha", "Combinar a caixa de som" ], json["items"].pluck("content")
+    assert_equal "section", json["items"].first.dig("metadata", "kind")
+    assert_equal "Brian", json["items"].second["created_by_name"]
+  end
+
+  test "modelo com item invalido nao cria a lista pela metade" do
+    items = [ { content: "Gelo" }, { content: "gelo" } ]
+
+    post api_lists_path, params: { list: @attributes, items: items }, headers: api_headers(@creator), as: :json
+
+    assert_response :unprocessable_content
+    assert_equal 0, List.created_by(@creator).count
+  end
+
   test "historico traz so as listas do proprio dispositivo, favoritas primeiro" do
     create_list(@creator, title: "Comum")
     create_list(@creator, title: "Favorita", favorite: true)

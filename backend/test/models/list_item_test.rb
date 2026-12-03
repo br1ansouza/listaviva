@@ -32,6 +32,12 @@ class ListItemTest < ActiveSupport::TestCase
     assert create_list(new_device).list_items.build(content: "Carvão").valid?
   end
 
+  test "aceita anotacao e secao e recusa bloco desconhecido" do
+    assert @list.list_items.build(content: "Levar gelo cedo", metadata: { "kind" => "note" }).valid?
+    assert @list.list_items.build(content: "Bebidas", metadata: { "kind" => "section" }).valid?
+    assert_not @list.list_items.build(content: "Video", metadata: { "kind" => "video" }).valid?
+  end
+
   test "valida quantidade e preco das compras" do
     assert @list.list_items.build(content: "a", metadata: { "quantity_millis" => 1500, "unit_price_cents" => 8990 }).valid?
     assert @list.list_items.build(content: "b", metadata: { "quantity_millis" => 1000, "unit_price_cents" => nil }).valid?

@@ -14,6 +14,8 @@ module Api
         device_id: device_id,
         replacement_id: params[:replace_list_id],
         replacement_version: params[:replace_list_version],
+        items: starter_items,
+        author_name: device_name,
       )
       ListBroadcaster.broadcast(replaced, "access_changed", { id: replaced.id }) if replaced
 
@@ -31,7 +33,7 @@ module Api
     end
 
     def show
-      render json: ListSerializer.call(@list, device_id: device_id)
+      render json: ListSerializer.call(@list, device_id: device_id, your_name: participant_name(@list))
     end
 
     def update
@@ -85,7 +87,7 @@ module Api
         return render json: { error: "expirada", expires_at: list.expires_at }, status: :gone
       end
 
-      render json: ListSerializer.call(list, device_id: device_id)
+      render json: ListSerializer.call(list, device_id: device_id, your_name: participant_name(list))
     end
 
     def set_list
@@ -94,6 +96,14 @@ module Api
 
     def authorize_list_access!
       authorize_access!(@list)
+    end
+
+    def starter_items
+      return [] unless params[:items].is_a?(Array)
+
+      params.permit(items: [ :content, metadata: {} ]).fetch(:items, []).map do |item|
+        { content: item[:content], metadata: item[:metadata]&.to_h }
+      end
     end
 
     def list_params

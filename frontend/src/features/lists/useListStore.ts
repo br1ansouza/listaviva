@@ -9,6 +9,7 @@ import {
   MAX_ITEMS_PER_LIST,
 } from '@/lib/api';
 import { readDeviceName } from '@/lib/device';
+import { type ItemKind, kindMetadata } from '@/lib/item-kind';
 import { applyItemOrder, type ItemMove } from '@/lib/item-order';
 import type { ShoppingChanges } from '@/lib/shopping';
 
@@ -76,7 +77,7 @@ interface ListState {
   loadById: (id: string) => Promise<void>;
   loadByToken: (token: string) => Promise<void>;
   refresh: () => Promise<void>;
-  addItem: (content: string) => Promise<void>;
+  addItem: (content: string, kind?: ItemKind) => Promise<void>;
   toggleItem: (itemId: string, done: boolean) => Promise<void>;
   renameItem: (itemId: string, content: string) => Promise<void>;
   updateShoppingItem: (itemId: string, changes: ShoppingChanges) => Promise<void>;
@@ -206,7 +207,7 @@ export const useListStore = create<ListState>((set, get) => ({
     }
   },
 
-  addItem: async (content) => {
+  addItem: async (content, kind = 'check') => {
     const { list, shareToken } = get();
     if (!list) return;
 
@@ -223,11 +224,11 @@ export const useListStore = create<ListState>((set, get) => ({
       content: normalized,
       done: false,
       position: (list.items.at(-1)?.position ?? 0) + 1,
-      metadata: null,
+      metadata: kindMetadata(kind),
       created_by_id: list.participant_id,
       updated_by_id: list.participant_id,
-      created_by_name: readDeviceName(),
-      updated_by_name: readDeviceName(),
+      created_by_name: list.your_name ?? readDeviceName(),
+      updated_by_name: list.your_name ?? readDeviceName(),
       created_at: now,
       updated_at: now,
     };
@@ -235,7 +236,12 @@ export const useListStore = create<ListState>((set, get) => ({
     set({ list: { ...list, items: [...list.items, optimistic] } });
 
     try {
-      const saved = await api.createItem(list.id, { content: normalized }, shareToken);
+      const metadata = kindMetadata(kind);
+      const saved = await api.createItem(
+        list.id,
+        { content: normalized, ...(metadata && { metadata }) },
+        shareToken,
+      );
       const current = get().list;
       if (!current || current.id !== list.id) return;
 
