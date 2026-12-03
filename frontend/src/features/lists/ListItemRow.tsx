@@ -1,11 +1,12 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Check, MoreHorizontal } from 'lucide-react';
+import { Check, MoreHorizontal, StickyNote } from 'lucide-react';
 import { m } from 'motion/react';
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import type { ListItemPayload } from '@/lib/api';
+import { itemKind } from '@/lib/item-kind';
 import { easing, spring } from '@/lib/motion';
 import { formatQuantity, type ShoppingChanges, shoppingValues } from '@/lib/shopping';
 import { cn } from '@/lib/utils';
@@ -59,8 +60,12 @@ export function ListItemRow({
     id: item.id,
     disabled: !actionable || editing,
   });
+  const kind = itemKind(item);
+  const checkable = kind === 'check';
+  const priced = shopping && checkable;
+  const attributed = byOther && checkable;
   const { quantityMillis } = shoppingValues(item);
-  const showQuantity = shopping && !shoppingExpanded && quantityMillis > 1000;
+  const showQuantity = priced && !shoppingExpanded && quantityMillis > 1000;
 
   useEffect(() => {
     if (!editing) setDraft(item.content);
@@ -87,13 +92,15 @@ export function ListItemRow({
       ref={setNodeRef}
       data-item-id={item.id}
       data-dragging={isDragging || undefined}
+      data-kind={kind}
       className={cn(
-        'group relative items-center gap-x-3 pr-1 pl-3',
-        shopping
+        'group relative gap-x-3 pr-1 pl-3',
+        priced
           ? cn('shopping-item', !shoppingExpanded && 'shopping-item-collapsed')
-          : byOther
+          : attributed
             ? 'attributed-item sm:flex'
             : 'flex',
+        kind === 'note' ? 'items-start' : 'items-center',
       )}
       style={{
         ...authorStyle,
@@ -122,30 +129,39 @@ export function ListItemRow({
         />
       )}
 
-      <m.button
-        type="button"
-        disabled={readOnly}
-        onClick={() => onToggle(!item.done)}
-        whileTap={readOnly ? undefined : { scale: 0.85 }}
-        transition={spring.snappy}
-        aria-pressed={item.done}
-        aria-label={item.done ? 'Desmarcar item' : 'Marcar item como feito'}
-        className={cn(
-          'item-check grid size-[22px] shrink-0 place-items-center rounded-md border transition-colors',
-          item.done
-            ? 'border-accent-list bg-accent-list'
-            : 'border-ink/25 bg-surface/70 hover:border-accent-list/70',
-          readOnly && 'cursor-default opacity-70',
-        )}
-      >
-        <m.span
-          initial={false}
-          animate={{ opacity: item.done ? 1 : 0, scale: item.done ? 1 : 0.6 }}
+      {checkable ? (
+        <m.button
+          type="button"
+          disabled={readOnly}
+          onClick={() => onToggle(!item.done)}
+          whileTap={readOnly ? undefined : { scale: 0.85 }}
           transition={spring.snappy}
+          aria-pressed={item.done}
+          aria-label={item.done ? 'Desmarcar item' : 'Marcar item como feito'}
+          className={cn(
+            'item-check grid size-[22px] shrink-0 place-items-center rounded-md border transition-colors',
+            item.done
+              ? 'border-accent-list bg-accent-list'
+              : 'border-ink/25 bg-surface/70 hover:border-accent-list/70',
+            readOnly && 'cursor-default opacity-70',
+          )}
         >
-          <Check className="size-3.5 text-accent-list-foreground" strokeWidth={3.5} />
-        </m.span>
-      </m.button>
+          <m.span
+            initial={false}
+            animate={{ opacity: item.done ? 1 : 0, scale: item.done ? 1 : 0.6 }}
+            transition={spring.snappy}
+          >
+            <Check className="size-3.5 text-accent-list-foreground" strokeWidth={3.5} />
+          </m.span>
+        </m.button>
+      ) : kind === 'note' ? (
+        <span
+          aria-hidden
+          className="mt-[calc((var(--rule-height)-22px)/2)] grid size-[22px] shrink-0 place-items-center text-ink-faint"
+        >
+          <StickyNote className="size-4" />
+        </span>
+      ) : null}
 
       {editing ? (
         <input
@@ -161,7 +177,10 @@ export function ListItemRow({
             }
           }}
           maxLength={500}
-          className="item-content min-w-0 flex-1 bg-transparent text-[0.95rem] text-ink outline-none"
+          className={cn(
+            'item-content min-w-0 flex-1 bg-transparent text-ink outline-none',
+            kind === 'section' ? 'hand-title text-[1.35rem]' : 'text-[0.95rem]',
+          )}
         />
       ) : (
         <button
@@ -180,12 +199,16 @@ export function ListItemRow({
         >
           <span
             className={cn(
-              'relative inline-block min-w-0 max-w-full truncate align-middle text-[0.95rem]',
-              item.done ? 'text-ink-faint' : 'text-ink',
+              'relative inline-block min-w-0 max-w-full align-middle',
+              kind === 'section' && 'hand-title truncate text-[1.35rem] text-ink',
+              kind === 'note' &&
+                'whitespace-normal break-words text-[0.9rem] leading-[var(--rule-height)] text-ink-soft',
+              checkable && 'truncate text-[0.95rem]',
+              checkable && (item.done ? 'text-ink-faint' : 'text-ink'),
             )}
           >
             {item.content}
-            <HandStrike active={item.done} />
+            {checkable ? <HandStrike active={item.done} /> : null}
           </span>
           {showQuantity ? (
             <span className="shrink-0 text-[0.72rem] font-medium tabular-nums text-ink-faint">
@@ -195,7 +218,7 @@ export function ListItemRow({
         </button>
       )}
 
-      {byOther ? (
+      {attributed ? (
         <Tooltip>
           <TooltipTrigger asChild>
             <button type="button" aria-label={authorLabel} className="author-badge">
@@ -212,7 +235,7 @@ export function ListItemRow({
         </Tooltip>
       ) : null}
 
-      {shopping && onShoppingChange ? (
+      {priced && onShoppingChange ? (
         <ShoppingFields
           expanded={shoppingExpanded}
           item={item}
@@ -229,7 +252,10 @@ export function ListItemRow({
           disabled={!actionable}
           aria-label={`Opções de ${item.content}`}
           aria-haspopup="dialog"
-          className="item-remove grid size-7 shrink-0 place-items-center rounded-full text-ink-faint opacity-45 transition-[opacity,color,background-color] hover:bg-muted hover:text-ink group-hover:opacity-100 focus-visible:opacity-100 sm:opacity-0"
+          className={cn(
+            kind === 'note' && 'mt-[calc((var(--rule-height)-1.75rem)/2)]',
+            'item-remove grid size-7 shrink-0 place-items-center rounded-full text-ink-faint opacity-45 transition-[opacity,color,background-color] hover:bg-muted hover:text-ink group-hover:opacity-100 focus-visible:opacity-100 sm:opacity-0',
+          )}
         >
           <MoreHorizontal className="size-4" />
         </button>

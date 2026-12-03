@@ -52,6 +52,7 @@ export interface ListPayload {
   expired: boolean;
   is_creator: boolean;
   participant_id: string;
+  your_name?: string | null;
   created_at: string;
   updated_at: string;
   items: ListItemPayload[];

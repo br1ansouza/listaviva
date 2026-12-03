@@ -28,6 +28,8 @@ import {
   MAX_ITEMS_PER_LIST,
   MAX_LIST_TITLE_LENGTH,
 } from '@/lib/api';
+import { readDeviceName } from '@/lib/device';
+import { type ItemKind, isCheckable } from '@/lib/item-kind';
 import { listAuthors } from '@/lib/list-authors';
 import {
   accentStyle,
@@ -49,7 +51,7 @@ interface ListSheetProps {
   readOnly?: boolean;
   editable?: boolean;
   customizable?: boolean;
-  onAddItem: (content: string) => void;
+  onAddItem: (content: string, kind: ItemKind) => void;
   onToggleItem: (itemId: string, done: boolean) => void;
   onRenameItem: (itemId: string, content: string) => void;
   onRenameList?: (title: string) => void;
@@ -81,10 +83,25 @@ export function ListSheet({
 }: ListSheetProps) {
   const Icon = iconById(list.icon);
   const definition = listTypeById(list.list_type);
-  const remaining = list.items.filter((item) => !item.done).length;
+  const checkable = list.items.filter(isCheckable);
+  const remaining = checkable.filter((item) => !item.done).length;
   const arrivingItemIds = useListStore((state) => state.arrivingItemIds);
   const itemRenderKeys = useListStore((state) => state.itemRenderKeys);
   const myParticipantId = list.participant_id;
+  const yourName = list.your_name;
+
+  useEffect(() => {
+    const chosen = readDeviceName();
+    if (!yourName || !chosen || yourName === chosen) return;
+    const noticeKey = `listaviva:name-notice:${list.id}:${yourName}`;
+    try {
+      if (window.sessionStorage.getItem(noticeKey)) return;
+      window.sessionStorage.setItem(noticeKey, '1');
+    } catch {
+      return;
+    }
+    toast.info(`Já tem ${chosen} nesta lista. Aqui você aparece como ${yourName}.`);
+  }, [list.id, yourName]);
   const authors = useMemo(() => listAuthors(list.items, list.color), [list.items, list.color]);
   const updateShoppingItem = useListStore((state) => state.updateShoppingItem);
   const moveItem = useListStore((state) => state.moveItem);
@@ -119,10 +136,10 @@ export function ListSheet({
   const shopping = list.list_type === 'shopping';
   const [shoppingExpanded, setShoppingExpanded] = useState(() => readShoppingExpanded(list.id));
   const total = shopping
-    ? list.items.reduce((sum, item) => sum + shoppingValues(item).subtotal, 0)
+    ? checkable.reduce((sum, item) => sum + shoppingValues(item).subtotal, 0)
     : 0;
   const unpriced = shopping
-    ? list.items.filter((item) => shoppingValues(item).priceCents === null).length
+    ? checkable.filter((item) => shoppingValues(item).priceCents === null).length
     : 0;
 
   useEffect(() => {
@@ -238,7 +255,13 @@ export function ListSheet({
 
           <div className="mt-1 flex items-center justify-between gap-3 pl-0.5 text-[0.68rem] font-medium text-ink-faint sm:mt-3">
             <span>{definition.label}</span>
-            <span>{remaining === 0 ? 'tudo riscado' : `${remaining} por fazer`}</span>
+            <span>
+              {checkable.length === 0
+                ? 'sem itens'
+                : remaining === 0
+                  ? 'tudo riscado'
+                  : `${remaining} por fazer`}
+            </span>
           </div>
         </div>
 
@@ -246,14 +269,14 @@ export function ListSheet({
           className="progress-track shrink-0"
           role="progressbar"
           aria-label="Itens concluídos"
-          aria-valuenow={list.items.length - remaining}
+          aria-valuenow={checkable.length - remaining}
           aria-valuemin={0}
-          aria-valuemax={list.items.length || 1}
+          aria-valuemax={checkable.length || 1}
         >
           <div
             className="progress-fill"
             style={{
-              transform: `scaleX(${list.items.length ? (list.items.length - remaining) / list.items.length : 0})`,
+              transform: `scaleX(${checkable.length ? (checkable.length - remaining) / checkable.length : 0})`,
             }}
           />
         </div>
