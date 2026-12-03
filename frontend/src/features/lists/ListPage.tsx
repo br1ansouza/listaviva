@@ -67,7 +67,7 @@ export function ListPage() {
         list={list}
         editable
         customizable={list.is_creator}
-        onAddItem={(content) => report(addItem(content))}
+        onAddItem={(content, kind) => report(addItem(content, kind))}
         onToggleItem={(itemId, done) => report(toggleItem(itemId, done))}
         onRenameItem={(itemId, content) => report(renameItem(itemId, content))}
         onRenameList={(title) => report(updateList({ title }))}

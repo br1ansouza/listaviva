@@ -187,7 +187,7 @@ export function ListHistory({ variant }: ListHistoryProps) {
                   to={`/lista/${list.id}`}
                   className="flex min-w-0 flex-1 items-center gap-3 px-4 py-4 sm:gap-4 sm:px-5"
                 >
-                  <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-accent-list/15 bg-accent-list-soft text-accent-list">
+                  <span className="mini-cover grid size-10 shrink-0 place-items-center rounded-xl">
                     <Icon className="size-[19px]" strokeWidth={2} />
                   </span>
 

@@ -1,7 +1,7 @@
-import { ArrowRight, Check, Loader2, Trash2 } from 'lucide-react';
+import { ArrowRight, Check, LayoutTemplate, Loader2, Trash2 } from 'lucide-react';
 import { m } from 'motion/react';
 import { type FormEvent, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { toast } from 'sonner';
 
 import {
@@ -156,9 +156,9 @@ export function CreateListPage() {
           variants={fadeUp}
           className="mt-5 overflow-hidden rounded-[1.25rem] border border-hairline bg-surface"
         >
-          <div className="h-[3px] bg-accent-list" />
-          <div className="flex items-center gap-3 px-4 pt-5 sm:px-5">
+          <div className="list-cover flex items-center gap-3 px-4 py-5 sm:px-5">
             <IconPicker
+              className="cover-sticker"
               value={icon}
               onChange={(next) => {
                 setTouchedIcon(true);
@@ -173,12 +173,12 @@ export function CreateListPage() {
                 onChange={(event) => setTitle(event.target.value)}
                 placeholder={definition.titlePlaceholder}
                 maxLength={MAX_LIST_TITLE_LENGTH}
-                className="hand-title h-12 w-full border-0 border-b border-hairline bg-transparent text-3xl text-ink outline-none transition-colors placeholder:text-ink-faint/75 focus:border-accent-list"
+                className="hand-title h-12 w-full border-0 border-b border-[color-mix(in_oklab,var(--cover-ink)_45%,transparent)] bg-transparent text-3xl outline-none transition-colors focus:border-[var(--cover-ink)]"
               />
             </label>
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-hairline px-4 py-4 sm:px-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-5">
             <span className="text-xs font-medium text-ink-soft">Cor da capa</span>
             <ColorPicker
               value={color}
@@ -199,6 +199,16 @@ export function CreateListPage() {
           {saving ? <Loader2 className="size-4 animate-spin" /> : <ArrowRight className="size-4" />}
           {saving ? 'Criando...' : 'Criar e adicionar itens'}
         </m.button>
+
+        <m.div variants={fadeUp} className="mt-3 flex justify-center">
+          <Link
+            to="/modelos"
+            className="inline-flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-medium text-ink-soft transition-colors hover:bg-muted hover:text-ink"
+          >
+            <LayoutTemplate className="size-4" />
+            Começar de um modelo pronto
+          </Link>
+        </m.div>
       </m.form>
 
       <ListHistory variant="embedded" />
