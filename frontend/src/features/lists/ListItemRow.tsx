@@ -179,7 +179,7 @@ export function ListItemRow({
           maxLength={500}
           className={cn(
             'item-content min-w-0 flex-1 bg-transparent text-ink outline-none',
-            kind === 'section' ? 'hand-title text-[1.35rem]' : 'text-[0.95rem]',
+            kind === 'section' ? 'hand-title pr-[0.35em] text-[1.35rem]' : 'text-[0.95rem]',
           )}
         />
       ) : (
@@ -200,7 +200,8 @@ export function ListItemRow({
           <span
             className={cn(
               'relative inline-block min-w-0 max-w-full align-middle',
-              kind === 'section' && 'hand-title truncate text-[1.35rem] text-ink',
+              kind === 'section' &&
+                'hand-title truncate py-0.5 pr-[0.35em] text-[1.35rem] text-ink',
               kind === 'note' &&
                 'whitespace-normal break-words text-[0.9rem] leading-[var(--rule-height)] text-ink-soft',
               checkable && 'truncate text-[0.95rem]',
