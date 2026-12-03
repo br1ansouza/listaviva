@@ -68,13 +68,14 @@ export function HomePage() {
 
           <div className="mx-auto w-full max-w-[21rem] md:pt-4">
             <div className="demo-sheet rotate-[-2deg] px-5 pt-5 pb-3">
-              <div className="flex items-center justify-between text-ink-faint">
-                <PartyPopper className="size-5 text-[var(--list-butter)]" strokeWidth={1.5} />
-                <span className="text-[0.6rem] font-semibold tracking-[0.16em] uppercase">
-                  Lista de exemplo
-                </span>
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="hand-title text-[2rem] text-ink">Churrasco sábado</h2>
+                <PartyPopper
+                  aria-hidden
+                  className="size-7 shrink-0 rotate-6 text-[var(--list-butter)]"
+                  strokeWidth={1.6}
+                />
               </div>
-              <h2 className="hand-title mt-4 text-[2rem] text-ink">Churrasco sábado</h2>
               <p className="mt-1 text-xs text-ink-faint">Cada um leva um pouco.</p>
 
               <div className="list-rules mt-5">

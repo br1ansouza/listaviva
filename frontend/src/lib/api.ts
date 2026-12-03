@@ -67,6 +67,11 @@ export interface SharePayload extends ListPayload {
   whatsapp_url: string;
 }
 
+export interface StarterItem {
+  content: string;
+  metadata?: Record<string, unknown>;
+}
+
 export const MAX_ITEMS_PER_LIST = 230;
 export const MAX_LIST_TITLE_LENGTH = 15;
 
@@ -197,11 +202,12 @@ export const api = {
       body: { before_id: beforeId },
       shareToken,
     }),
-  createList: (list: ListDraft, replacement?: ListReplacement) =>
+  createList: (list: ListDraft, replacement?: ListReplacement, items?: StarterItem[]) =>
     request<ListPayload>('/lists', {
       method: 'POST',
       body: {
         list,
+        ...(items?.length && { items }),
         ...(replacement && {
           replace_list_id: replacement.id,
           replace_list_version: replacement.version,

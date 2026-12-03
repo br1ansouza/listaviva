@@ -1,7 +1,7 @@
-import { ArrowRight, Check, Loader2, Trash2 } from 'lucide-react';
+import { ArrowRight, Check, LayoutTemplate, Loader2, Trash2 } from 'lucide-react';
 import { m } from 'motion/react';
 import { type FormEvent, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { toast } from 'sonner';
 
 import {
@@ -199,6 +199,16 @@ export function CreateListPage() {
           {saving ? <Loader2 className="size-4 animate-spin" /> : <ArrowRight className="size-4" />}
           {saving ? 'Criando...' : 'Criar e adicionar itens'}
         </m.button>
+
+        <m.div variants={fadeUp} className="mt-3 flex justify-center">
+          <Link
+            to="/modelos"
+            className="inline-flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-medium text-ink-soft transition-colors hover:bg-muted hover:text-ink"
+          >
+            <LayoutTemplate className="size-4" />
+            Começar de um modelo pronto
+          </Link>
+        </m.div>
       </m.form>
 
       <ListHistory variant="embedded" />
