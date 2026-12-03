@@ -10,6 +10,7 @@ class List < ApplicationRecord
   SLUG_FORMAT = /\A[a-z][a-z0-9-]{0,39}\z/
 
   has_many :list_items, -> { order(:position, :created_at) }, dependent: :destroy
+  has_many :list_participants, dependent: :delete_all
 
   validates :title, presence: true, length: { maximum: 120 }
   validates :list_type, format: { with: SLUG_FORMAT }

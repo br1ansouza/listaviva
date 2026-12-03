@@ -31,7 +31,7 @@ module Api
     end
 
     def show
-      render json: ListSerializer.call(@list, device_id: device_id)
+      render json: ListSerializer.call(@list, device_id: device_id, your_name: participant_name(@list))
     end
 
     def update
@@ -85,7 +85,7 @@ module Api
         return render json: { error: "expirada", expires_at: list.expires_at }, status: :gone
       end
 
-      render json: ListSerializer.call(list, device_id: device_id)
+      render json: ListSerializer.call(list, device_id: device_id, your_name: participant_name(list))
     end
 
     def set_list

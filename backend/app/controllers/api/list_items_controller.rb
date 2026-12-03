@@ -21,8 +21,8 @@ module Api
           item_params.merge(
             created_by_device_id: device_id,
             updated_by_device_id: device_id,
-            created_by_name: device_name,
-            updated_by_name: device_name,
+            created_by_name: participant_name(@list),
+            updated_by_name: participant_name(@list),
           ),
         )
       end
@@ -42,7 +42,7 @@ module Api
           previous_metadata = @item.metadata.is_a?(Hash) ? @item.metadata : {}
           attributes["metadata"] = previous_metadata.merge(attributes["metadata"])
         end
-        @item.update!(attributes.merge(updated_by_device_id: device_id, updated_by_name: device_name))
+        @item.update!(attributes.merge(updated_by_device_id: device_id, updated_by_name: participant_name(@list)))
       end
       ListBroadcaster.item_updated(@item)
 
