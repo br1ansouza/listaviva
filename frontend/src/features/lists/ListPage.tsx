@@ -1,4 +1,4 @@
-import { Clock, Loader2, Share2 } from 'lucide-react';
+import { Clock, Share2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router';
 import { ConnectionState } from '@/components/ConnectionState';
@@ -12,6 +12,7 @@ import { report } from './report';
 import { ShareDialog } from './ShareDialog';
 import { useListChannel } from './useListChannel';
 import { useListStore } from './useListStore';
+import { ListUnavailable, WaitingForList } from './WaitingForList';
 
 export function ListPage() {
   const { id } = useParams();
@@ -33,29 +34,15 @@ export function ListPage() {
     return reset;
   }, [id, loadById, reset]);
 
-  if (waiting) {
-    return (
-      <div className="grid place-items-center pt-24 text-ink-faint">
-        <Loader2 className="size-5 animate-spin" />
-        {coldStart && (
-          <p className="mt-4 max-w-xs text-center text-xs text-ink-faint">
-            O servidor estava dormindo. A primeira conexão do dia pode levar até um minuto.
-          </p>
-        )}
-      </div>
-    );
-  }
+  if (waiting) return <WaitingForList coldStart={coldStart} />;
 
   if (status === 'expired') return <ExpiredList isCreator />;
 
   if (!list) {
     return (
-      <section className="pt-20 text-center">
-        <h1 className="hand-title text-4xl text-ink">Lista indisponível</h1>
-        <p className="mx-auto mt-3 max-w-xs text-sm text-ink-soft">
-          Ela pode ter sido apagada, ou este dispositivo não tem acesso a ela.
-        </p>
-      </section>
+      <ListUnavailable title="Lista indisponível">
+        Ela pode ter sido apagada, ou este dispositivo não tem acesso a ela.
+      </ListUnavailable>
     );
   }
 
@@ -67,6 +54,27 @@ export function ListPage() {
         list={list}
         editable
         customizable={list.is_creator}
+        coverActions={
+          list.is_creator ? (
+            <>
+              {expiry ? (
+                <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                  <Clock className="size-3" />
+                  {expiry.replace('expira em ', '')}
+                </span>
+              ) : null}
+              <button
+                type="button"
+                onClick={() => setShareOpen(true)}
+                aria-label={list.share_token ? 'Compartilhar de novo' : 'Compartilhar'}
+                aria-haspopup="dialog"
+                className="cover-control -my-2 -mr-1.5 grid size-9 place-items-center rounded-full transition-colors"
+              >
+                <Share2 className="size-4" />
+              </button>
+            </>
+          ) : null
+        }
         onAddItem={(content, kind) => report(addItem(content, kind))}
         onToggleItem={(itemId, done) => report(toggleItem(itemId, done))}
         onRenameItem={(itemId, content) => report(renameItem(itemId, content))}

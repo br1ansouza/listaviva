@@ -18,9 +18,10 @@ import {
 } from '@dnd-kit/sortable';
 import { ChevronDown, GripVertical } from 'lucide-react';
 import { m } from 'motion/react';
-import { useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
+import { BackButton } from '@/components/layout/AppShell';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import {
   type ListItemPayload,
@@ -51,6 +52,7 @@ interface ListSheetProps {
   readOnly?: boolean;
   editable?: boolean;
   customizable?: boolean;
+  coverActions?: ReactNode;
   onAddItem: (content: string, kind: ItemKind) => void;
   onToggleItem: (itemId: string, done: boolean) => void;
   onRenameItem: (itemId: string, content: string) => void;
@@ -74,6 +76,7 @@ export function ListSheet({
   readOnly = false,
   editable = false,
   customizable = false,
+  coverActions,
   onAddItem,
   onToggleItem,
   onRenameItem,
@@ -186,6 +189,8 @@ export function ListSheet({
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[1.4rem] border border-hairline bg-surface shadow-[var(--shadow-panel)] sm:block">
         <div className="list-cover shrink-0 px-3 pt-3.5 pb-2.5 sm:px-5 sm:py-5">
           <div className="flex items-center gap-2 sm:gap-3">
+            <BackButton className="cover-control -mr-1 -ml-1.5 size-9 transition-colors sm:hidden" />
+
             {customizable && onChangeIcon ? (
               <IconPicker
                 value={list.icon as ListIconId}
@@ -253,12 +258,17 @@ export function ListSheet({
 
           <div className="cover-meta mt-1.5 flex items-center justify-between gap-3 pl-0.5 text-[0.68rem] font-medium sm:mt-3">
             <span>{definition.label}</span>
-            <span>
-              {checkable.length === 0
-                ? 'sem itens'
-                : remaining === 0
-                  ? 'tudo riscado'
-                  : `${remaining} por fazer`}
+            <span className="flex min-w-0 items-center gap-2.5">
+              <span className="whitespace-nowrap">
+                {checkable.length === 0
+                  ? 'sem itens'
+                  : remaining === 0
+                    ? 'tudo riscado'
+                    : `${remaining} por fazer`}
+              </span>
+              {coverActions ? (
+                <span className="flex shrink-0 items-center gap-2.5 sm:hidden">{coverActions}</span>
+              ) : null}
             </span>
           </div>
         </div>

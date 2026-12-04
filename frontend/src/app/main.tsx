@@ -3,6 +3,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { registerServiceWorker } from '@/lib/register-sw';
+import { watchVisualViewport } from '@/lib/visual-viewport';
 import '@/styles/global.css';
 import { App } from './App';
 
@@ -18,4 +19,5 @@ if (container) {
   );
 }
 
+watchVisualViewport();
 registerServiceWorker();
