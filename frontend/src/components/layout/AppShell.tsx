@@ -29,9 +29,34 @@ export function AppHeaderActions({ children }: { children: ReactNode }) {
   return container ? createPortal(children, container) : null;
 }
 
+export function BackButton({ className }: { className?: string }) {
+  const navigate = useNavigate();
+
+  function goBack() {
+    if (window.history.length > 1) {
+      navigate(-1);
+      return;
+    }
+
+    navigate('/');
+  }
+
+  return (
+    <m.button
+      type="button"
+      onClick={goBack}
+      whileTap={{ scale: 0.9 }}
+      transition={spring.snappy}
+      aria-label="Voltar"
+      className={cn('grid size-10 shrink-0 place-items-center rounded-full', className)}
+    >
+      <ArrowLeft className="size-[20px]" />
+    </m.button>
+  );
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const location = useLocation();
-  const navigate = useNavigate();
   const isHome = location.pathname === '/';
   const isHistory = location.pathname.startsWith('/historico');
   const isListRoute = /^\/(lista|l)\//.test(location.pathname);
@@ -46,42 +71,23 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (asking) setNameDialogMounted(true);
   }, [asking]);
 
-  function goBack() {
-    if (window.history.length > 1) {
-      navigate(-1);
-      return;
-    }
-
-    navigate('/');
-  }
-
   return (
     <div className={cn('paper-sheet min-h-dvh', isListRoute && 'list-stage')}>
-      <header className="site-header sticky top-0 z-40 shrink-0">
+      <header
+        className={cn('site-header sticky top-0 z-40 shrink-0', isListRoute && 'max-sm:hidden')}
+      >
         <div
           className={cn(
             'mx-auto flex w-full items-center gap-2 px-5 sm:h-[4.25rem] sm:px-8',
-            isListRoute ? 'h-11 max-w-3xl max-sm:px-3' : 'h-[4.25rem] max-w-5xl',
+            isListRoute ? 'max-w-3xl' : 'max-w-5xl',
+            'h-[4.25rem]',
           )}
         >
           {!isHome && (
-            <m.button
-              type="button"
-              onClick={goBack}
-              whileTap={{ scale: 0.9 }}
-              transition={spring.snappy}
-              aria-label="Voltar"
-              className="-ml-1 grid size-10 shrink-0 place-items-center rounded-full text-ink-soft transition-colors hover:bg-surface hover:text-ink"
-            >
-              <ArrowLeft className="size-[20px]" />
-            </m.button>
+            <BackButton className="-ml-1 text-ink-soft transition-colors hover:bg-surface hover:text-ink" />
           )}
 
-          <Link
-            to="/"
-            className={cn('flex items-center gap-2.5 text-ink', isListRoute && 'max-sm:hidden')}
-            aria-label="Início"
-          >
+          <Link to="/" className="flex items-center gap-2.5 text-ink" aria-label="Início">
             <span className="grid size-9 place-items-center rounded-xl border border-hairline bg-surface text-ink">
               <Mark className="size-6" />
             </span>
@@ -99,7 +105,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div ref={setHeaderActions} className="ml-auto flex items-center gap-2" />
           )}
 
-          <div className={cn('flex items-center gap-2', isListRoute ? 'max-sm:hidden' : 'ml-auto')}>
+          <div className={cn('flex items-center gap-2', !isListRoute && 'ml-auto')}>
             {!isHistory && (
               <Link
                 to="/historico"

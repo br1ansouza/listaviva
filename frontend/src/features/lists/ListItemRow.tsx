@@ -97,9 +97,7 @@ export function ListItemRow({
         'group relative gap-x-3 pr-1 pl-3',
         priced
           ? cn('shopping-item', !shoppingExpanded && 'shopping-item-collapsed')
-          : attributed
-            ? 'attributed-item sm:flex'
-            : 'flex',
+          : cn('flex', attributed && 'attributed-item'),
         kind === 'note' ? 'items-start' : 'items-center',
       )}
       style={{
@@ -163,78 +161,80 @@ export function ListItemRow({
         </span>
       ) : null}
 
-      {editing ? (
-        <input
-          ref={inputRef}
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          onBlur={commit}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter') commit();
-            if (event.key === 'Escape') {
-              setDraft(item.content);
-              setEditing(false);
-            }
-          }}
-          maxLength={500}
-          className={cn(
-            'item-content min-w-0 flex-1 bg-transparent text-ink outline-none',
-            kind === 'section' ? 'hand-title pr-[0.35em] text-[1.35rem]' : 'text-[0.95rem]',
-          )}
-        />
-      ) : (
-        <button
-          type="button"
-          disabled={readOnly}
-          ref={setActivatorNodeRef}
-          {...attributes}
-          {...listeners}
-          aria-label={`${item.content}. Segure para arrastar ou toque para editar`}
-          onClick={() => setEditing(true)}
-          onContextMenu={(event) => event.preventDefault()}
-          className={cn(
-            'item-content min-w-0 flex-1 text-left',
-            showQuantity && 'flex items-baseline gap-1.5',
-          )}
-        >
-          <span
+      <div className="item-main">
+        {editing ? (
+          <input
+            ref={inputRef}
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            onBlur={commit}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') commit();
+              if (event.key === 'Escape') {
+                setDraft(item.content);
+                setEditing(false);
+              }
+            }}
+            maxLength={500}
             className={cn(
-              'relative inline-block min-w-0 max-w-full align-middle',
-              kind === 'section' &&
-                'hand-title truncate py-0.5 pr-[0.35em] text-[1.35rem] text-ink',
-              kind === 'note' &&
-                'whitespace-normal break-words text-[0.9rem] leading-[var(--rule-height)] text-ink-soft',
-              checkable && 'truncate text-[0.95rem]',
-              checkable && (item.done ? 'text-ink-faint' : 'text-ink'),
+              'item-content min-w-0 flex-auto bg-transparent text-ink outline-none',
+              kind === 'section' ? 'hand-title pr-[0.35em] text-[1.35rem]' : 'text-[0.95rem]',
+            )}
+          />
+        ) : (
+          <button
+            type="button"
+            disabled={readOnly}
+            ref={setActivatorNodeRef}
+            {...attributes}
+            {...listeners}
+            aria-label={`${item.content}. Segure para arrastar ou toque para editar`}
+            onClick={() => setEditing(true)}
+            onContextMenu={(event) => event.preventDefault()}
+            className={cn(
+              'item-content min-w-0 flex-auto text-left',
+              showQuantity && 'flex items-baseline gap-1.5',
             )}
           >
-            {item.content}
-            {checkable ? <HandStrike active={item.done} /> : null}
-          </span>
-          {showQuantity ? (
-            <span className="shrink-0 text-[0.72rem] font-medium tabular-nums text-ink-faint">
-              {formatQuantity(quantityMillis)}x
+            <span
+              className={cn(
+                'relative inline-block min-w-0 max-w-full align-middle',
+                kind === 'section' &&
+                  'hand-title truncate py-0.5 pr-[0.35em] text-[1.35rem] text-ink',
+                kind === 'note' &&
+                  'whitespace-normal break-words text-[0.9rem] leading-[var(--rule-height)] text-ink-soft',
+                checkable && 'truncate text-[0.95rem]',
+                checkable && (item.done ? 'text-ink-faint' : 'text-ink'),
+              )}
+            >
+              {item.content}
+              {checkable ? <HandStrike active={item.done} /> : null}
             </span>
-          ) : null}
-        </button>
-      )}
+            {showQuantity ? (
+              <span className="shrink-0 text-[0.72rem] font-medium tabular-nums text-ink-faint">
+                {formatQuantity(quantityMillis)}x
+              </span>
+            ) : null}
+          </button>
+        )}
 
-      {attributed ? (
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <button type="button" aria-label={authorLabel} className="author-badge">
-              <span
-                aria-hidden
-                className="size-1.5 shrink-0 rounded-full bg-[var(--author-color)]"
-              />
-              <span className="truncate">{authorName ?? 'Outra pessoa'}</span>
-            </button>
-          </TooltipTrigger>
-          <TooltipContent side="top" align="end">
-            {authorLabel}
-          </TooltipContent>
-        </Tooltip>
-      ) : null}
+        {attributed ? (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button type="button" aria-label={authorLabel} className="author-badge">
+                <span
+                  aria-hidden
+                  className="size-1.5 shrink-0 rounded-full bg-[var(--author-color)]"
+                />
+                <span className="truncate">{authorName ?? 'Outra pessoa'}</span>
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="top" align="end">
+              {authorLabel}
+            </TooltipContent>
+          </Tooltip>
+        ) : null}
+      </div>
 
       {priced && onShoppingChange ? (
         <ShoppingFields

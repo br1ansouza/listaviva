@@ -1,14 +1,15 @@
-import { Loader2 } from 'lucide-react';
 import { useEffect } from 'react';
 import { useParams } from 'react-router';
 
 import { ConnectionState } from '@/components/ConnectionState';
 import { useColdStartHint } from '@/lib/use-cold-start';
+import { forgetVisitedList, rememberVisitedList } from '@/lib/visited-lists';
 import { ExpiredList } from './ExpiredList';
 import { ListSheet } from './ListSheet';
 import { report } from './report';
 import { useListChannel } from './useListChannel';
 import { useListStore } from './useListStore';
+import { ListUnavailable, WaitingForList } from './WaitingForList';
 
 export function LiveRoomPage() {
   const { token } = useParams();
@@ -30,29 +31,21 @@ export function LiveRoomPage() {
     return reset;
   }, [token, loadByToken, reset]);
 
-  if (waiting) {
-    return (
-      <div className="grid place-items-center pt-24 text-ink-faint">
-        <Loader2 className="size-5 animate-spin" />
-        {coldStart && (
-          <p className="mt-4 max-w-xs text-center text-xs text-ink-faint">
-            O servidor estava dormindo. A primeira conexão do dia pode levar até um minuto.
-          </p>
-        )}
-      </div>
-    );
-  }
+  useEffect(() => {
+    if (!token) return;
+    if (list && status === 'ready') rememberVisitedList(list, token);
+    if (status === 'expired' || status === 'missing') forgetVisitedList(token);
+  }, [token, list, status]);
+
+  if (waiting) return <WaitingForList coldStart={coldStart} />;
 
   if (status === 'expired') return <ExpiredList />;
 
   if (!list) {
     return (
-      <section className="pt-20 text-center">
-        <h1 className="hand-title text-4xl text-ink">Link inválido</h1>
-        <p className="mx-auto mt-3 max-w-xs text-sm text-ink-soft">
-          Esse link não existe mais. Peça outro para quem criou a lista.
-        </p>
-      </section>
+      <ListUnavailable title="Link inválido">
+        Esse link não existe mais. Peça outro para quem criou a lista.
+      </ListUnavailable>
     );
   }
 
