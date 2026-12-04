@@ -1,9 +1,12 @@
 import { CalendarX } from 'lucide-react';
 import { Link } from 'react-router';
 
+import { BackButton } from '@/components/layout/AppShell';
+
 export function ExpiredList({ isCreator = false }: { isCreator?: boolean }) {
   return (
-    <section className="pt-20 text-center">
+    <section className="pt-20 text-center max-sm:pt-1">
+      <BackButton className="-ml-1.5 mb-8 text-ink-soft sm:hidden" />
       <CalendarX className="mx-auto size-8 text-ink-faint" />
       <h1 className="hand-title mt-4 text-4xl text-ink">Essa lista expirou</h1>
       <p className="mx-auto mt-3 max-w-xs text-sm text-ink-soft">

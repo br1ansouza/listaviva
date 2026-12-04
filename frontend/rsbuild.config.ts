@@ -37,7 +37,8 @@ export default defineConfig({
     template: './src/index.html',
     title: 'ListaViva',
     meta: {
-      viewport: 'width=device-width, initial-scale=1, viewport-fit=cover',
+      viewport:
+        'width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content',
       description: SITE_DESCRIPTION,
       'og:type': { property: 'og:type', content: 'website' },
       'og:site_name': { property: 'og:site_name', content: 'ListaViva' },
