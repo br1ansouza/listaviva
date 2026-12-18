@@ -11,7 +11,7 @@ Rack::Attack.throttle("api/geral", limit: 600, period: 5.minutes) do |request|
 end
 
 Rack::Attack.throttle("cable/connect", limit: 60, period: 1.minute) do |request|
-  request.get_header("action_dispatch.remote_ip").to_s if request.path.match?(%r{\A/cable/?\z})
+  request.get_header("action_dispatch.remote_ip").to_s if request.path.match?(%r{\A/cable(?:/|\z)})
 end
 
 Rack::Attack.throttled_responder = lambda do |request|
