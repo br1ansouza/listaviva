@@ -8,14 +8,12 @@ class RequestLimits
   end
 
   def call(env)
-    if env["PATH_INFO"].start_with?("/api/")
-      return too_large if env["CONTENT_LENGTH"].to_i > MAX_BODY_BYTES
+    return too_large if env["CONTENT_LENGTH"].to_i > MAX_BODY_BYTES
 
-      body = env["rack.input"]&.read(MAX_BODY_BYTES + 1).to_s
-      return too_large if body.bytesize > MAX_BODY_BYTES
+    body = env["rack.input"]&.read(MAX_BODY_BYTES + 1).to_s
+    return too_large if body.bytesize > MAX_BODY_BYTES
 
-      env["rack.input"] = StringIO.new(body)
-    end
+    env["rack.input"] = StringIO.new(body)
 
     @app.call(env)
   end

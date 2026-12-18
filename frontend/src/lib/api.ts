@@ -73,7 +73,7 @@ export interface StarterItem {
 }
 
 export const MAX_ITEMS_PER_LIST = 230;
-export const MAX_LIST_TITLE_LENGTH = 15;
+export const MAX_LIST_TITLE_LENGTH = 30;
 
 export interface ListReplacement {
   id: string;

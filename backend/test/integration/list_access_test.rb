@@ -87,4 +87,23 @@ class ListAccessTest < ActionDispatch::IntegrationTest
 
     assert_not_equal here, json["participant_id"]
   end
+
+  test "favorita aparece para quem criou e nao para quem entrou pelo link" do
+    creator = new_device
+    list = create_shared_list(creator)
+    list.update!(favorite: true)
+
+    get api_list_path(list), headers: api_headers(creator)
+    assert_equal true, json["favorite"]
+
+    guest_headers = api_headers(new_device, token: list.share_token)
+    get shared_api_lists_path, headers: guest_headers
+    assert_equal false, json["favorite"]
+
+    get api_list_path(list), headers: guest_headers
+    assert_equal false, json["favorite"]
+
+    get mine_api_lists_path, headers: api_headers(creator)
+    assert_equal true, json.first["favorite"]
+  end
 end
