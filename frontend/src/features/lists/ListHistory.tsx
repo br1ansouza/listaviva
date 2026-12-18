@@ -218,7 +218,7 @@ export function ListHistory({ variant }: ListHistoryProps) {
                   </span>
 
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[0.95rem] font-medium tracking-[-0.015em] text-ink">
+                    <span className="block truncate text-[1.1rem] font-medium tracking-[-0.015em] text-ink">
                       {list.title}
                     </span>
                     <span className="mt-1.5 flex min-w-0 flex-wrap items-center gap-1.5 text-[0.7rem] text-ink-faint">

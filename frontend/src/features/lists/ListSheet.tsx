@@ -220,10 +220,10 @@ export function ListSheet({
                 onKeyDown={(event) => {
                   if (event.key === 'Enter') event.currentTarget.blur();
                 }}
-                className="hand-title min-w-0 flex-1 bg-transparent text-[1.65rem] text-ellipsis outline-none sm:text-[2rem]"
+                className="hand-title min-w-0 flex-1 bg-transparent text-[2rem] text-ellipsis outline-none sm:text-[2.5rem]"
               />
             ) : (
-              <h1 className="hand-title min-w-0 flex-1 truncate text-[1.65rem] sm:text-[2rem]">
+              <h1 className="hand-title min-w-0 flex-1 truncate text-[2rem] sm:text-[2.5rem]">
                 {list.title}
               </h1>
             )}
