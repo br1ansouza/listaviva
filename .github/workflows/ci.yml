@@ -76,9 +76,6 @@ jobs:
       - name: Brakeman
         run: bin/brakeman --no-pager
 
-      - name: Bundler audit
-        run: bin/bundler-audit
-
       - name: Testes
         run: |
           bin/rails db:prepare
@@ -112,10 +109,29 @@ jobs:
       - name: Build
         run: bun run build
 
+  alertas:
+    name: Alertas de dependência
+    if: github.event_name != 'pull_request' || github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
+          working-directory: backend
+
+      - name: Bundler audit
+        run: bin/bundler-audit
+
   deploy-backend:
     name: Deploy do backend
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    needs: [backend, frontend]
+    needs: [backend, frontend, alertas]
     runs-on: ubuntu-latest
     steps:
       - name: Disparar deploy no Render
