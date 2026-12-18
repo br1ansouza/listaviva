@@ -19,6 +19,13 @@ class RequestLimitsTest < ActionDispatch::IntegrationTest
     assert_equal 0, @list.list_items.count
   end
 
+  test "recusa corpo acima do limite com barra repetida no caminho" do
+    post "/#{api_list_items_path(@list)}", params: @oversized, headers: @headers
+
+    assert_response :content_too_large
+    assert_equal 0, @list.list_items.count
+  end
+
   test "aceita corpo dentro do limite" do
     post api_list_items_path(@list), params: { item: { content: "Gelo" } }.to_json, headers: @headers
 
