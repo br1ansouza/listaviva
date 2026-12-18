@@ -1,7 +1,7 @@
 name: Dependabot auto-merge
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, synchronize]
 
 permissions:
@@ -11,7 +11,7 @@ permissions:
 jobs:
   enable-auto-merge:
     name: Auto-merge seguro
-    if: github.actor == 'dependabot[bot]'
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'br1ansouza/listaviva'
     runs-on: ubuntu-latest
     steps:
       - name: Ler metadados do Dependabot
