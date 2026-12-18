@@ -56,4 +56,32 @@ class ParticipantNamesTest < ActionDispatch::IntegrationTest
     get shared_api_lists_path, headers: api_headers(@guest, token: other.share_token, name: "Brian")
     assert_equal "Brian", json["your_name"]
   end
+
+  test "com todas as marcas em uso o proximo ainda recebe nome unico e consegue escrever" do
+    (ParticipantName::MARKS.size + 1).times do
+      get shared_api_lists_path, headers: api_headers(new_device, token: @list.share_token, name: "Brian")
+    end
+    taken = @list.list_participants.pluck(:name)
+
+    headers = api_headers(@guest, token: @list.share_token, name: "Brian")
+    post api_list_items_path(@list), params: { item: { content: "Gelo" } }, headers: headers, as: :json
+
+    assert_response :created
+    refute_includes taken, json["created_by_name"]
+    assert_operator json["created_by_name"].length, :<=, ListItem::AUTHOR_NAME_LIMIT
+    assert_equal taken.size + 1, @list.list_participants.pluck(:name).uniq.size
+  end
+
+  test "lista com o limite de participantes nao entrega nome que ja tem dono" do
+    get api_list_path(@list), headers: api_headers(@creator, name: "Brian")
+    (ParticipantName::PER_LIST_LIMIT - 1).times do |index|
+      @list.list_participants.create!(device_id: new_device, requested_name: "P#{index}", name: "P#{index}")
+    end
+
+    get shared_api_lists_path, headers: api_headers(@guest, token: @list.share_token, name: "Brian")
+
+    assert_response :success
+    refute_equal "brian", json["your_name"].downcase
+    assert_equal ParticipantName::PER_LIST_LIMIT, @list.list_participants.count
+  end
 end
